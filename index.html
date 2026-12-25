@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Una carta para ti</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --morado-oscuro: #210033;
+      --morado-medio: #5b1688;
+      --morado-claro: #9b4dcc;
+      --blanco-suave: #f9efff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 42px 18px;
+      overflow-x: hidden;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: white;
+
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,.13), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(255,255,255,.08), transparent 26%),
+        linear-gradient(135deg, var(--morado-oscuro), var(--morado-medio), var(--morado-claro));
+
+      background-attachment: fixed;
+    }
+
+    /* Estrellas animadas */
+    .estrellas,
+    .estrellas::before,
+    .estrellas::after {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      background-repeat: repeat;
+      z-index: 0;
+    }
+
+    .estrellas {
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.8) 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(255,255,255,.5) 1px, transparent 1.5px);
+
+      background-size: 85px 85px, 130px 130px;
+      background-position: 0 0, 25px 45px;
+      animation: moverEstrellas 30s linear infinite;
+      opacity: .48;
+    }
+
+    .estrellas::before {
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.45) 1px, transparent 1.5px);
+
+      background-size: 170px 170px;
+      background-position: 65px 20px;
+      animation: moverEstrellas 45s linear infinite reverse;
+      opacity: .6;
+    }
+
+    @keyframes moverEstrellas {
+      from {
+        transform: translateY(0);
+      }
+
+      to {
+        transform: translateY(-120px);
+      }
+    }
+
+    .contenedor {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 900px);
+      margin: 0 auto;
+      animation: aparecer 1s ease both;
+    }
+
+    .encabezado {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .encabezado h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      margin-bottom: 8px;
+      text-shadow: 0 5px 18px rgba(0,0,0,.35);
+    }
+
+    .encabezado p {
+      color: #efdfff;
+      font-size: 1rem;
+    }
+
+    .carta {
+      padding: clamp(24px, 5vw, 48px);
+      border-radius: 26px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.28);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 24px 70px rgba(0,0,0,.38);
+    }
+
+    /* Sobre */
+    .sobre {
+      width: 86px;
+      height: 62px;
+      margin: 0 auto 22px;
+      position: relative;
+      border-radius: 10px;
+      background: #f6ddff;
+      box-shadow: 0 12px 28px rgba(0,0,0,.25);
+    }
+
+    .sobre::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 50% 58%, 100% 0);
+      background: #d9a5ef;
+      border-radius: 10px;
+    }
+
+    .sobre::after {
+      content: "♡";
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%, -50%);
+      color: #8b36b5;
+      font-size: 25px;
+      z-index: 2;
+    }
+
+    .destinatario {
+      text-align: center;
+      color: #fff4ff;
+      font-size: 1.25rem;
+      margin-bottom: 26px;
+    }
+
+    /* Texto de la carta */
+    .texto-carta {
+      color: var(--blanco-suave);
+      font-size: 1.06rem;
+      line-height: 1.7;
+      text-align: center;
+      overflow-wrap: anywhere;
+      min-height: 260px;
+    }
+
+    .texto-carta p {
+      margin-bottom: 16px;
+    }
+
+    .texto-carta p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Firma */
+    .firma {
+      margin-top: 34px;
+      text-align: right;
+      color: #fff6ff;
+      font-size: 1.08rem;
+      font-style: italic;
+      line-height: 1.7;
+    }
+
+    /* Botón de música */
+    .boton-musica {
+      display: block;
+      margin: 35px auto 5px;
+      padding: 15px 30px;
+      border: 1px solid rgba(255,255,255,.5);
+      border-radius: 30px;
+      background: linear-gradient(135deg, #9b4dcc, #5b1688);
+      color: white;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0,0,0,.25);
+      transition: transform .3s, box-shadow .3s;
+    }
+
+    .boton-musica:hover {
+      transform: scale(1.06);
+      box-shadow: 0 10px 30px rgba(0,0,0,.4);
+    }
+
+    /* Reproductor */
+    .reproductor {
+      display: none;
+      margin-top: 25px;
+      text-align: center;
+      animation: aparecer .7s ease;
+    }
+
+    .reproductor p {
+      color: #fff4ff;
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+    }
+
+    .reproductor .nombre-cancion {
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .reproductor audio {
+      width: 100%;
+      max-width: 400px;
+      height: 45px;
+      border-radius: 30px;
+    }
+
+    /* Pie de página */
+    .pie {
+      margin-top: 22px;
+      text-align: center;
+      color: rgba(255,255,255,.72);
+      font-size: .88rem;
+    }
+
+    @keyframes aparecer {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 28px 12px;
+      }
+
+      .carta {
+        border-radius: 20px;
+      }
+
+      .texto-carta {
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="estrellas"></div>
+
+  <main class="contenedor">
+
+    <header class="encabezado">
+      <h1>Para Alexandra Casañas Salazar</h1>
+      <p>Una carta para ti</p>
+    </header>
+
+    <article class="carta">
+
+      <div class="sobre" aria-hidden="true"></div>
+
+      <div class="destinatario">
+        Para: Alexandra
+      </div>
+
+      <div class="texto-carta">
+
+        <p>Hola..., ¿creíste que me olvidaría de ti?</p>
+
+        <p>
+          Bueno la verdad..., no espero que me respondas, han sido días atípicos y raros, solo vengo aquí con honestidad y cariño...
+        </p>
+
+        <p>
+          Feliz Nochebuena. Me hubiese gustado haberte marcado, pero estarás disfrutando con tu familia; sin embargo, te envío algo por aquí..., espero que estés pasando una noche muy bonita, que disfrutes mucho con tu familia y que tengas momentos especiales.
+        </p>
+
+        <p>
+          Sé que las cosas entre nosotros no han estado del todo bien y que sigues molesta. Créeme que he pensado mucho en lo sucedido y sé que me equivoqué. No quiero justificar mis acciones ni pretender que todo está bien; simplemente quiero que sepas que lamento haberte hecho sentir mal.
+        </p>
+
+        <p>
+          Tenía pensado tener un pequeño detalle contigo hoy, como hace un año, pero no se pudo dar..., sinceramente creía que saldría con familiares, pero me quedé en casa y por eso no lo pude hacer..., si te parece bien y te sientes cómoda, me gustaría entregártelo este fin de año..., créeme que lo hago con cariño y con sinceridad. Sé que te lastimé con lo que dije hace unos días, no tenía la claridad suficiente, pero me nace hacerlo. Bueno, sabes cómo soy, siempre trato de impresionar..., bueno, ese soy yo.
+        </p>
+
+        <p>
+          No quiero que sientas que tienes que responderme de alguna manera ni que esto significa que espero que todo se solucione inmediatamente. Solamente quería desearte una bonita Nochebuena y recordarte que te tengo mucho cariño.
+        </p>
+
+        <p>
+          Cuídate mucho, Ale. Te quiero mucho y deseo de corazón que tengas una noche muy especial.
+        </p>
+
+      </div>
+
+      <div class="firma">
+        Con cariño,<br>
+        Un niño enamorado de ti...
+        ♡<br>
+        24/12/2026
+      </div>
+
+      <!-- Botón sorpresa -->
+      <button
+        class="boton-musica"
+        id="botonMusica"
+        onclick="mostrarMusica()"
+        aria-expanded="false"
+        aria-controls="reproductor">
+
+        ♡ ¿Qué hay aquí? ♡
+
+      </button>
+
+      <!-- Reproductor MP3 -->
+      <div class="reproductor" id="reproductor">
+
+        <p>
+          Un pequeño detalle para ti... ♡
+        </p>
+
+        <p class="nombre-cancion">
+          El fin del mundo — La La Love You
+        </p>
+
+        <audio id="audioMusica" controls preload="none">
+          <source src="el-fin-del-mundo.mp3" type="audio/mpeg">
+          Tu navegador no puede reproducir este audio.
+        </audio>
+
+      </div>
+
+    </article>
+
+    <footer class="pie">
+      Hecho con cariño ♡
+    </footer>
+
+  </main>
+
+  <script>
+
+    function mostrarMusica() {
+
+      const reproductor = document.getElementById("reproductor");
+      const boton = document.getElementById("botonMusica");
+      const audio = document.getElementById("audioMusica");
+
+      const abierto = reproductor.style.display === "block";
+
+      if (abierto) {
+
+        reproductor.style.display = "none";
+
+        audio.pause();
+        audio.currentTime = 0;
+
+        boton.innerHTML = "♡ ¿Qué hay aquí? ♡";
+        boton.setAttribute("aria-expanded", "false");
+
+      } else {
+
+        reproductor.style.display = "block";
+
+        boton.innerHTML = "♡ Ocultar canción ♡";
+        boton.setAttribute("aria-expanded", "true");
+
+        reproductor.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        });
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
